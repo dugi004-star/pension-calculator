@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생활·연금 계산기</title>
+<meta name="description" content="만 나이·디데이부터 기초연금·국민연금 조기연기 손익분기·연금저축·IRP 세액공제까지 2026년 기준으로 바로 계산합니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="생활·연금 계산기">
+  <meta property="og:description" content="만 나이·기초연금·국민연금·연말정산 세액공제까지, 2026년 기준으로 바로 계산해 보세요.">
+  <meta property="og:locale" content="ko_KR">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --paper:#F3EEE2; --card:#FFFCF4; --ink:#1A2A23; --ink2:#5B6A62;
+  --line:#D8CFBA; --line2:#EAE3D3; --green:#0C5943; --on-green:#FFFDF6;
+  --mint:#E2EFE6; --gold:#8E6A1F; --stamp:#AF3F30; --tint:rgba(12,89,67,.06);
+  --shadow:0 12px 28px -24px rgba(16,38,28,.95);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --serif:'Hahmlet','Pretendard',Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0F1513; --card:#18211E; --ink:#E9EFEA; --ink2:#95A49C;
+    --line:#2C3833; --line2:#212B27; --green:#63CBA6; --on-green:#08140F;
+    --mint:#1B2B25; --gold:#D7B06A; --stamp:#DF7A69; --tint:rgba(99,203,166,.05);
+    --shadow:0 12px 28px -24px rgba(0,0,0,.9);
+  }
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
+  background-image:radial-gradient(circle at 100% 0,var(--tint),transparent 46%);
+  background-repeat:no-repeat;
+}
+h1,h2,p,ul,ol,dl{margin:0}
+button{font-family:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px calc(26px + env(safe-area-inset-bottom))}
+
+/* ---------- header ---------- */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:26px 0 16px}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;color:var(--green);font-weight:600}
+h1{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.22;letter-spacing:-.01em;margin:7px 0 5px}
+.sub{font-size:12.5px;color:var(--ink2)}
+.seal{
+  flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  position:relative;color:var(--green);border:1.5px solid var(--green);
+  transform:rotate(-9deg);opacity:.92;margin-top:2px;
+}
+.seal::before{content:"";position:absolute;inset:4px;border:1px solid var(--green);border-radius:50%;opacity:.5}
+.seal span{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.04em;line-height:1}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:sticky;top:0;z-index:9;display:flex;gap:4px;overflow-x:auto;
+  padding:8px 16px 0;margin:0 -16px;background:var(--paper);
+  border-bottom:1px solid var(--line);scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  padding:8px 13px 9px;border:1px solid var(--line);border-bottom:none;
+  border-radius:12px 12px 0 0;background:var(--card);color:var(--ink2);
+  font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+@media (max-width:430px){
+  .tab{align-items:center;padding:9px 7px;font-size:12.5px}
+  .tab b{display:none}
+}
+.tab b{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;font-weight:600;opacity:.6}
+.tab[aria-selected="true"]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.tab[aria-selected="true"] b{opacity:.75}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- panels & cards ---------- */
+.panel{display:none;padding-top:14px}
+.panel.active{display:block}
+.stack{display:grid;gap:12px}
+@media (min-width:860px){
+  .stack{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
+  .span2{grid-column:1/-1}
+}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:17px 16px 18px;box-shadow:var(--shadow);min-width:0;
+}
+.card h2{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;font-weight:600;
+  color:var(--ink2);margin-bottom:13px;
+}
+.result{position:relative;padding-top:19px;border-top:2px solid var(--green);overflow:hidden}
+.stamp{
+  position:absolute;top:13px;right:13px;width:54px;height:54px;border-radius:50%;
+  border:1.6px solid var(--stamp);color:var(--stamp);display:grid;place-items:center;
+  font-family:var(--serif);font-weight:700;font-size:12.5px;letter-spacing:.08em;
+  transform:rotate(-12deg);opacity:.82;pointer-events:none;
+}
+.stamp::after{content:"";position:absolute;inset:4px;border:1px solid var(--stamp);border-radius:50%;opacity:.45}
+.stamp.pop{animation:stampIn .5s cubic-bezier(.2,1.5,.42,1) both}
+@keyframes stampIn{
+  0%{opacity:0;transform:rotate(-22deg) scale(1.55)}
+  70%{opacity:.9;transform:rotate(-10deg) scale(.96)}
+  100%{opacity:.82;transform:rotate(-12deg) scale(1)}
+}
+
+/* ---------- fields ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.field:first-of-type{margin-top:0}
+.lbl{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.inp{
+  display:flex;align-items:center;gap:6px;border:1px solid var(--line);
+  border-radius:11px;background:var(--paper);padding:0 11px;min-width:0;
+}
+.inp:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
+.inp input{
+  flex:1;min-width:0;border:0;background:transparent;padding:11px 0;
+  font-family:var(--mono);font-size:15.5px;font-weight:500;color:var(--ink);
+  outline:none;-webkit-appearance:none;appearance:none;
+}
+.inp input[type=date]{font-family:var(--mono);font-size:14.5px}
+.inp input::-webkit-calendar-picker-indicator{opacity:.45}
+.unit{font-size:12px;color:var(--ink2);flex:0 0 auto}
+.hint{font-size:11.5px;color:var(--ink2);line-height:1.55;margin-top:10px}
+.warn{font-size:11.5px;color:var(--stamp);line-height:1.55;margin-top:9px}
+.fine{font-size:11.5px;color:var(--ink2);margin-top:12px;line-height:1.6}
+.pair{display:grid;gap:10px}
+@media (min-width:420px){.pair{grid-template-columns:1fr 1fr}}
+
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--paper)}
+.seg button{
+  flex:1;padding:10px 6px;border:0;background:transparent;color:var(--ink2);
+  font-size:13px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--on-green)}
+.seg{margin:15px 0 15px}
+.card h2 + .seg{margin-top:0}
+
+.readout{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  margin-top:14px;padding:11px 12px;border-radius:11px;background:var(--mint);
+}
+.readout span{font-size:11.5px;font-weight:600;color:var(--green);letter-spacing:.02em}
+.readout b{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--green)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{
+  border:1px dashed var(--line);background:transparent;color:var(--ink2);
+  font-family:var(--mono);font-size:11.5px;padding:6px 9px;border-radius:999px;cursor:pointer;
+}
+.chip:active{background:var(--mint)}
+
+/* ---------- result content ---------- */
+.cap{font-size:11.5px;font-weight:700;color:var(--green);letter-spacing:.03em}
+.big{
+  font-family:var(--mono);font-size:42px;line-height:1.05;font-weight:700;
+  letter-spacing:-.035em;margin-top:4px;word-break:break-word;
+}
+.big small{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:0;color:var(--ink2);margin-left:3px}
+.big.date{font-size:29px;letter-spacing:-.03em}
+.big.past{color:var(--gold)}
+.bigsub{font-size:12px;color:var(--ink2);margin-top:7px;line-height:1.5}
+@media (min-width:430px){.big{font-size:48px}.big.date{font-size:32px}}
+
+.rows{list-style:none;padding:0;margin:15px 0 0;border-top:1px solid var(--line2)}
+.rows li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line2);font-size:13px}
+.rows .k{color:var(--ink2);flex:0 0 auto}
+.rows .lead{flex:1 1 auto;min-width:8px;border-bottom:1px dotted var(--line);transform:translateY(-3px)}
+.rows .v{font-family:var(--mono);font-weight:600;font-size:13.5px;text-align:right;flex:0 0 auto}
+.rows .v--txt{font-family:var(--sans);font-weight:600;font-size:12.5px}
+.rows .v--neg{color:var(--stamp)}
+.rows li.total{border-bottom:0;padding-top:11px}
+.rows li.total .k{color:var(--ink);font-weight:700}
+.rows li.total .v{font-size:15px;color:var(--green)}
+
+.bar{position:relative;height:9px;border-radius:5px;background:var(--line2);margin:16px 0 6px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;left:0;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .35s ease}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55;text-decoration:none}
+.barlbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+
+/* ---------- tables ---------- */
+.tblwrap{overflow-x:auto;margin:12px -4px 0;padding:0 4px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;font-weight:600;
+  color:var(--ink2);text-align:right;padding:0 0 7px;white-space:nowrap;
+}
+.tbl th:first-child{text-align:left}
+.tbl td{
+  padding:8px 0;border-top:1px solid var(--line2);text-align:right;
+  font-family:var(--mono);font-weight:500;white-space:nowrap;
+}
+.tbl td:first-child{text-align:left;font-family:var(--sans);font-size:12px;white-space:normal}
+.tbl td small{display:block;font-family:var(--sans);font-size:10.5px;color:var(--ink2);font-weight:500}
+.tbl tr.norm td{background:var(--mint)}
+.tbl tr.now td{background:var(--mint)}
+.tbl tr.now td:first-child{box-shadow:inset 2px 0 0 var(--green)}
+.tbl td.best{color:var(--green);font-weight:700}
+.tbl.txt td{white-space:normal;line-height:1.45}
+.tbl.txt th:first-child,.tbl.txt td:first-child{padding-left:7px}
+.tbl.txt td:last-child{padding-left:12px}
+.tbl .tag{
+  display:inline-block;font-family:var(--sans);font-size:9.5px;font-weight:700;
+  padding:2px 5px;border-radius:4px;background:var(--green);color:var(--on-green);
+  margin-left:4px;vertical-align:1px;
+}
+
+/* ---------- notes ---------- */
+details.notes{
+  margin-top:12px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);overflow:hidden;
+}
+details.notes>summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  gap:10px;padding:13px 16px;font-size:12.5px;font-weight:700;color:var(--green);
+}
+details.notes>summary::-webkit-details-marker{display:none}
+details.notes>summary::after{content:"＋";font-family:var(--mono);font-size:13px;opacity:.8}
+details.notes[open]>summary::after{content:"－"}
+details.notes[open]>summary{border-bottom:1px dashed var(--line2)}
+.notes-body{padding:14px 16px 16px;font-size:12px;line-height:1.75;color:var(--ink2)}
+.notes-body h3{font-size:11.5px;color:var(--ink);letter-spacing:.02em;margin:13px 0 4px}
+.notes-body h3:first-child{margin-top:0}
+.notes-body ul{margin:0;padding-left:15px}
+.notes-body li{margin:3px 0}
+.notes-body b{color:var(--ink);font-weight:600}
+.notes-body .src{display:block;margin-top:12px;font-size:11px;color:var(--ink2);opacity:.9;line-height:1.6}
+
+footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink2);line-height:1.7}
+footer b{color:var(--ink);font-weight:600}
+
+/* ---------- general calculator ---------- */
+.calc-display{background:var(--mint);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:right;margin-bottom:12px}
+.calc-expr{font-family:var(--mono);font-size:13px;color:var(--ink2);min-height:20px;word-break:break-all}
+.calc-val{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1.25;word-break:break-all}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-btn{padding:16px 0;font-size:19px;font-weight:600;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.calc-btn:active{transform:scale(.97)}
+.calc-btn.op{background:var(--mint);color:var(--green)}
+.calc-btn.eq{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.calc-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="eyebrow">2026 기준 · 노후 생활 계산</p>
+      <h1>생활·연금 계산기</h1>
+      <p class="sub">만 나이 · 디데이 · 기초연금 · 국민연금 · 연말정산 · 일반계산기</p>
+    </div>
+    <div class="seal" aria-hidden="true"><span>계</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="계산기 선택">
+    <button class="tab" role="tab" id="t-age"  aria-controls="p-age"  aria-selected="true"  data-panel="p-age"><b>01</b>나이</button>
+    <button class="tab" role="tab" id="t-dday" aria-controls="p-dday" aria-selected="false" data-panel="p-dday" tabindex="-1"><b>02</b>디데이</button>
+    <button class="tab" role="tab" id="t-bp"   aria-controls="p-bp"   aria-selected="false" data-panel="p-bp" tabindex="-1"><b>03</b>기초연금</button>
+    <button class="tab" role="tab" id="t-np"   aria-controls="p-np"   aria-selected="false" data-panel="p-np" tabindex="-1"><b>04</b>국민연금</button>
+    <button class="tab" role="tab" id="t-tax"  aria-controls="p-tax"  aria-selected="false" data-panel="p-tax" tabindex="-1"><b>05</b>세액공제</button>
+    <button class="tab" role="tab" id="t-calc" aria-controls="p-calc" aria-selected="false" data-panel="p-calc" tabindex="-1"><b>06</b>일반계산기</button>
+  </nav>
+
+  <main>
+    <!-- ================= 01 만 나이 ================= -->
+    <section class="panel active" id="p-age" role="tabpanel" aria-labelledby="t-age">
+      <div class="stack">
+        <div class="card">
+          <h2>생년월일 입력</h2>
+          <label class="field">
+            <span class="lbl">생년월일 (양력)</span>
+            <span class="inp"><input type="date" id="birth" min="1900-01-01" max="2100-12-31"></span>
+          </label>
+          <div class="chips">
+            <button class="chip" type="button" id="birthToday">오늘 날짜 넣기</button>
+            <button class="chip" type="button" id="birthReset">예시로 되돌리기</button>
+          </div>
+          <p class="hint">만 나이는 생일이 지난 날을 기준으로 셉니다. 연 나이·띠·다음 생일까지 남은 날·만 65세 도달 시점을 함께 보여 드려요.</p>
+        </div>
+
+        <div class="card result" id="ageCard"></div>
+
+        <details class="notes">
+          <summary>계산 기준 및 참고 안내</summary>
+          <div class="notes-body">
+            <h3>만 나이</h3>
+            <ul>
+              <li><b>만 나이</b>는 출생일부터 한 해가 지날 때마다 한 살을 더합니다. 생일이 지나지 않았으면 1살 적게 계산합니다.</li>
+              <li><b>연 나이</b>는 현재 연도에서 출생 연도를 뺀 값입니다. 2023년 6월 28일부터 「행정기본법」에 따라 법령·계약에서도 만 나이를 원칙으로 씁니다.</li>
+              <li><b>띠</b>는 양력 출생 연도를 기준으로 계산합니다. 음력 설(구정) 전에 태어났다면 전통 띠와 1년 차이가 날 수 있습니다.</li>
+              <li>2월 29일생은 윤년이 아닌 해에 2월 28일을 생일로 보고 계산합니다.</li>
+            </ul>
+            <h3>만 65세와 기초연금</h3>
+            <ul>
+              <li>기초연금은 만 65세 이상이면서 소득인정액이 선정기준액 이하인 경우 받을 수 있습니다(2026년 단독 247만 원, 부부 395만 2천 원).</li>
+              <li>신청은 <b>생일이 속한 달의 한 달 전</b>부터 할 수 있습니다. 2026년에는 1961년생부터 새로 신청할 수 있습니다.</li>
+              <li>국민연금 정상 수급 개시 연령은 출생 연도에 따라 만 61~65세로 다릅니다(1969년생 이후는 만 65세).</li>
+            </ul>
+            <span class="src">참고: 「행정기본법」 제7조의2, 「기초연금법」 제3조·제5조, 보건복지부 고시(2026년 선정기준액·기준연금액). 계산 결과는 참고용입니다.</span>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 02 디데이 ================= -->
+    <section class="panel" id="p-dday" role="tabpanel" aria-labelledby="t-dday">
+      <div class="stack">
+        <div class="card">
+          <h2>D-Day 계산</h2>
+          <div class="pair">
+            <label class="field">
+              <span class="lbl">기준일</span>
+              <span class="inp"><input type="date" id="ddBase"></span>
+            </label>
+            <label class="field">
+              <span class="lbl">목표일</span>
+              <span class="inp"><input type="date" id="ddTarget"></span>
+            </label>
+          </div>
+          <div class="chips">
+            <button class="chip" type="button" data-dd="today">기준일 = 오늘</button>
+            <button class="chip" type="button" data-dd="100">목표일 = 오늘+100일</button>
+            <button class="chip" type="button" data-dd="1000">목표일 = 오늘+1000일</button>
+          </div>
+        </div>
+
+        <div class="card result" id="ddCard"></div>
+
+        <div class="card">
+          <h2>날짜 더하기 · 빼기</h2>
+          <label class="field">
+            <span class="lbl">기준일</span>
+            <span class="inp"><input type="date" id="opBase"></span>
+          </label>
+          <div class="pair">
+            <label class="field">
+              <span class="lbl">더할 값</span>
+              <span class="inp"><input type="text" id="opAmount" inputmode="numeric" value="100" maxlength="4"></span>
+            </label>
+            <label class="field">
+              <span class="lbl">단위</span>
+              <span class="inp"><select id="opUnit" style="flex:1;border:0;background:transparent;padding:11px 0;font-family:var(--sans);font-size:14px;color:var(--ink);outline:none">
+                <option value="day">일</option><option value="week">주</option><option value="month">개월</option><option value="year">년</option>
+              </select></span>
+            </label>
+          </div>
+          <div class="seg" id="opDir" role="group" aria-label="더하기 또는 빼기">
+            <button type="button" data-val="add" aria-pressed="true">더하기 +</button>
+            <button type="button" data-val="sub" aria-pressed="false">빼기 −</button>
+          </div>
+          <div class="chips">
+            <button class="chip" type="button" data-op="100,day">+100일</button>
+            <button class="chip" type="button" data-op="1000,day">+1000일</button>
+            <button class="chip" type="button" data-op="1,year">+1년</button>
+            <button class="chip" type="button" data-op="100,day,sub">−100일</button>
+          </div>
+        </div>
+
+        <div class="card result" id="opCard"></div>
+
+        <details class="notes">
+          <summary>계산 기준 및 참고 안내</summary>
+          <div class="notes-body">
+            <h3>D-Day 계산 방식</h3>
+            <ul>
+              <li>두 날짜의 <b>차이 일수</b>를 세어 D-남은 날 / D+지난 날로 표시합니다. 오늘과 목표일이 같으면 D-DAY입니다.</li>
+              <li>당일은 0일로 세며, 기준일과 목표일 사이의 날짜 수를 하루 단위로 정확히 계산합니다(시간·서머타임 영향 없음).</li>
+              <li><b>개월</b>은 달력 기준(역월)으로, 주 단위는 7일 단위로 나눈 값입니다. 그래서 30일과 1개월은 서로 다를 수 있습니다.</li>
+            </ul>
+            <h3>날짜 더하기·빼기</h3>
+            <ul>
+              <li>개월·년을 더할 때 그 달에 없는 날짜(예: 1월 31일 + 1개월)는 그 달의 마지막 날로 맞춥니다.</li>
+              <li>디데이, 기념일, 회차 마감일, 계약 만기일 계산에 쓸 수 있습니다.</li>
+            </ul>
+            <span class="src">계산 결과는 참고용입니다. 법적 기한·계약 기일은 해당 기관의 안내를 확인하세요.</span>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 03 기초연금 ================= -->
+    <section class="panel" id="p-bp" role="tabpanel" aria-labelledby="t-bp">
+      <div class="stack">
+        <div class="card">
+          <h2>가구 · 소득 · 재산</h2>
+          <div class="seg" id="bpType" role="group" aria-label="가구 유형">
+            <button type="button" data-val="solo" aria-pressed="true">단독가구</button>
+            <button type="button" data-val="couple" aria-pressed="false">부부가구</button>
+          </div>
+          <label class="field">
+            <span class="lbl">월 근로소득 (월급 등)</span>
+            <span class="inp"><input type="text" id="bpWork" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">월 기타소득 (국민연금·사업·이자 등)</span>
+            <span class="inp"><input type="text" id="bpOther" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">일반재산 (주택·토지·전월세 보증금)</span>
+            <span class="inp"><input type="text" id="bpProp" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">금융재산 (예금·적금·주식 등)</span>
+            <span class="inp"><input type="text" id="bpFin" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">부채 (대출 등)</span>
+            <span class="inp"><input type="text" id="bpDebt" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <div class="seg" id="bpRegion" role="group" aria-label="거주 지역">
+            <button type="button" data-val="metro" aria-pressed="false">대도시</button>
+            <button type="button" data-val="mid" aria-pressed="true">중소도시</button>
+            <button type="button" data-val="rural" aria-pressed="false">농어촌</button>
+          </div>
+          <div class="readout"><span>소득인정액 (자동 계산)</span><b id="bpRecognized">—</b></div>
+          <p class="hint">2026년 기준 자동 계산입니다. 근로소득은 116만 원을 빼고 30%를 더 공제하고, 재산은 지역별 기본재산액(대도시 1억 3,500만 원·중소도시 8,500만 원·농어촌 7,250만 원)과 금융재산 2,000만 원을 공제한 뒤 연 4%로 환산합니다. 부부가구는 두 사람의 소득·재산을 합산해 입력하세요. 4,000만 원 이상 고급자동차·회원권은 반영되지 않으니 실제 심사와 다를 수 있습니다.</p>
+
+          <details class="notes" style="margin-top:14px">
+            <summary>국민연금 받고 있다면 (선택)</summary>
+            <div class="notes-body">
+              <p style="margin:0 0 6px">국민연금 월 급여가 기준연금액의 150%(2026년 52만 4,550원)를 넘으면 기초연금이 최대 절반까지 깎입니다. 금액을 모르면 비워 두세요.</p>
+              <label class="field">
+                <span class="lbl">국민연금 월 급여액</span>
+                <span class="inp"><input type="text" id="bpNp" inputmode="numeric"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="lbl">국민연금 A급여(소득재분배 부분)</span>
+                <span class="inp"><input type="text" id="bpA" inputmode="numeric"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="lbl">배우자 국민연금 월 급여액 (부부가구만)</span>
+                <span class="inp"><input type="text" id="bpNp2" inputmode="numeric"><span class="unit">원</span></span>
+              </label>
+              <label class="field">
+                <span class="lbl">배우자 국민연금 A급여 (부부가구만)</span>
+                <span class="inp"><input type="text" id="bpA2" inputmode="numeric"><span class="unit">원</span></span>
+              </label>
+              <p class="hint">A급여는 국민연금공단 ‘A급여액 조회’에서 확인할 수 있습니다. 부부가구는 배우자 각각의 국민연금 기준으로 연계감액이 따로 적용됩니다.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="card result" id="bpCard"></div>
+
+        <div class="card span2">
+          <h2>소득인정액 구간별 예상 수령액</h2>
+          <div class="tblwrap" id="bpSeg"></div>
+          <p class="fine">2026년 기준연금액 34만 9,700원 · 선정기준액 단독 247만 원 / 부부 395만 2천 원 기준입니다. 실제 수령액은 공적자료 조사 후 확정됩니다.</p>
+        </div>
+
+        <details class="notes">
+          <summary>계산 기준 및 참고 안내</summary>
+          <div class="notes-body">
+            <h3>2026년 기준 금액</h3>
+            <ul>
+              <li><b>기준연금액</b>(최대 수령액): 월 34만 9,700원 — 2025년 34만 2,510원에서 물가상승률 2.1%를 반영해 인상.</li>
+              <li><b>선정기준액</b>: 단독가구 247만 원, 부부가구 395만 2천 원. 이 금액 이하이면 신청 대상입니다.</li>
+              <li><b>부부가구</b>는 두 사람이 모두 수급권자이면 각각 20%를 깎아 1인당 최대 27만 9,760원, 합계 55만 9,520원입니다.</li>
+              <li>감액이 아무리 커도 단독가구는 기준연금액의 10%(3만 4,970원), 부부는 20%(6만 9,940원)가 최저 지급액입니다.</li>
+            </ul>
+            <h3>소득인정액 계산</h3>
+            <ul>
+              <li><b>소득평가액</b> = 0.7 × (근로소득 − 116만 원) + 기타소득(사업·재산·공적연금·무료임차소득 등)</li>
+              <li><b>재산의 월 소득환산액</b> = [(일반재산 − 기본재산액) + (금융재산 − 2,000만 원) − 부채] × 소득환산율 ÷ 12 + 고급자동차·회원권 가액</li>
+              <li>기본재산액은 대도시 1억 3,500만 원, 중소도시 8,500만 원, 농어촌 7,250만 원입니다. 소득환산율은 일반재산 4%, 금융재산 6%, 고급자동차·회원권 100%입니다.</li>
+              <li>국민연금 수령액은 공적이전소득으로 소득평가액에 들어갑니다. 그래서 국민연금은 수급 자격과 감액에서 두 번 반영됩니다.</li>
+            </ul>
+            <h3>감액 순서</h3>
+            <ul>
+              <li>① 국민연금 연계 감액: 국민연금 급여가 52만 4,550원 초과이고 A급여가 26만 2,270원을 넘을 때. <span style="font-family:var(--mono);font-size:11px">(기준연금액 − 2/3 × A급여) + 부가연금액</span> 또는 <span style="font-family:var(--mono);font-size:11px">기준연금액×250% − 국민연금</span> 중 큰 금액.</li>
+              <li>② 부부 감액: 둘 다 수급권자이면 각 20%.</li>
+              <li>③ 소득역전 방지: 소득인정액 + 기초연금이 선정기준액을 넘으면 넘는 만큼 감액(최저 지급액까지).</li>
+            </ul>
+            <span class="src">참고: 「기초연금법」 제3조·제5조·제8조, 같은 법 시행령 제11조, 보건복지부 고시 제2026-156호, 보건복지부 2026년 기초연금 보도자료. 이 계산기는 근로소득 공제·재산 환산을 직접 입력받는 단순 모형이며, 실제 지급액은 소득·재산 조사 결과에 따라 달라집니다.</span>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 04 국민연금 ================= -->
+    <section class="panel" id="p-np" role="tabpanel" aria-labelledby="t-np">
+      <div class="stack">
+        <div class="card">
+          <h2>정상 수령액 입력</h2>
+          <label class="field">
+            <span class="lbl">정상 수급 개시 나이</span>
+            <span class="inp"><select id="npAge" style="flex:1;border:0;background:transparent;padding:11px 0;font-family:var(--sans);font-size:14.5px;color:var(--ink);outline:none">
+              <option value="61">만 61세 (1953~1956년생)</option>
+              <option value="62">만 62세 (1957~1960년생)</option>
+              <option value="63">만 63세 (1961~1964년생)</option>
+              <option value="64">만 64세 (1965~1968년생)</option>
+              <option value="65" selected>만 65세 (1969년생 이후)</option>
+            </select></span>
+          </label>
+          <label class="field">
+            <span class="lbl">정상 개시 시 예상 월 수령액</span>
+            <span class="inp"><input type="text" id="npAmount" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <p class="hint">국민연금공단 ‘내 연금 알아보기’에서 예상 월 수령액을 확인해 넣어 보세요. 세전 금액 기준입니다.</p>
+          <div class="chips">
+            <button class="chip" type="button" data-npamt="800000">80만 원</button>
+            <button class="chip" type="button" data-npamt="1200000">120만 원</button>
+            <button class="chip" type="button" data-npamt="1600000">160만 원</button>
+          </div>
+        </div>
+
+        <div class="card result" id="npCard"></div>
+
+        <div class="card span2">
+          <h2>조기 · 정상 · 연기 비교</h2>
+          <div class="tblwrap" id="npTbl"></div>
+          <p class="fine" id="npNote"></p>
+        </div>
+
+        <div class="card span2">
+          <h2>나이별 누적 수령액 (세전, 명목)</h2>
+          <div class="tblwrap" id="npCum"></div>
+          <p class="fine">누적액은 개시 시점부터 해당 나이까지 받은 금액을 단순 합산한 값입니다. 연금 인상률·물가·세금·수급 기간은 반영하지 않았습니다.</p>
+        </div>
+
+        <details class="notes">
+          <summary>계산 기준 및 참고 안내</summary>
+          <div class="notes-body">
+            <h3>조기·연기 가산 감액률</h3>
+            <ul>
+              <li><b>조기노령연금</b>: 1년 앞당길 때마다 6% 감액(월 0.5%). 최대 5년까지 앞당길 수 있어 최대 30% 감액됩니다.</li>
+              <li><b>연기연금</b>: 1년 늦출 때마다 7.2% 증액(월 0.6%). 최대 5년까지 늦출 수 있어 최대 36% 증액됩니다.</li>
+              <li>조기 수령은 소득이 있는 업무에 종사하면 신청이 제한될 수 있고, 연기는 60세 이상(조기 수령자는 조기 수령 후)부터 신청합니다.</li>
+            </ul>
+            <h3>손익분기 나이 읽는 법</h3>
+            <ul>
+              <li><b>조기</b>는 월액이 적지만 일찍 받기 시작하므로, 정상 수령자의 누적액이 조기 누적액을 따라잡는 나이가 손익분기점입니다.</li>
+              <li><b>연기</b>는 월액이 많지만 늦게 시작하므로, 연기 누적액이 정상을 따라잡는 나이가 손익분기점입니다.</li>
+              <li>예: 정상 65세·월 120만 원이면 조기 5년(60세, 월 84만 원)은 만 76세 8개월, 연기 5년(70세, 월 163만 2천 원)은 만 83세 11개월쯤 정상과 같아집니다.</li>
+            </ul>
+            <h3>주의</h3>
+            <ul>
+              <li>실제 수령액은 가입 기간·소득 이력·부양가족 연금·연금 인상률에 따라 달라집니다.</li>
+              <li>건강 상태와 가족력, 다른 소득, 세금(연금소득세)과 건강보험료 피부양자 조건도 함께 보셔야 합니다.</li>
+            </ul>
+            <span class="src">참고: 「국민연금법」 제61조·제62조, 같은 법 시행령 제41조(조기·연기 지급률), 국민연금공단 안내. 계산은 명목 금액 단순 누적 비교입니다.</span>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 05 연금 공제 ================= -->
+    <section class="panel" id="p-tax" role="tabpanel" aria-labelledby="t-tax">
+      <div class="stack">
+        <div class="card">
+          <h2>연말정산 납입액 입력</h2>
+          <label class="field">
+            <span class="lbl">총급여액 (연)</span>
+            <span class="inp"><input type="text" id="taxSalary" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">연금저축 납입액 (연)</span>
+            <span class="inp"><input type="text" id="taxPension" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <label class="field">
+            <span class="lbl">IRP · 퇴직연금(DC/IRP) 납입액 (연)</span>
+            <span class="inp"><input type="text" id="taxIrrp" inputmode="numeric"><span class="unit">원</span></span>
+          </label>
+          <p class="hint">연금저축은 600만 원, 연금저축 + IRP 합산은 900만 원까지 세액공제 됩니다. IRP만 넣으면 900만 원까지 가능합니다.</p>
+          <div class="chips">
+            <button class="chip" type="button" data-tax="48000000,4000000,2000000">연봉 4,800만 예시</button>
+            <button class="chip" type="button" data-tax="60000000,6000000,3000000">연봉 6,000만 예시</button>
+          </div>
+        </div>
+
+        <div class="card result" id="taxCard"></div>
+
+        <details class="notes">
+          <summary>계산 기준 및 참고 안내</summary>
+          <div class="notes-body">
+            <h3>공제율과 한도</h3>
+            <ul>
+              <li><b>총급여 5,500만 원 이하</b>: 16.5% (소득세 15% + 지방소득세 1.5%).</li>
+              <li><b>총급여 5,500만 원 초과</b>: 13.2% (소득세 12% + 지방소득세 1.2%).</li>
+              <li><b>연금저축</b>은 연 600만 원, <b>연금저축 + IRP·퇴직연금 합산</b>은 연 900만 원까지 공제 대상입니다.</li>
+              <li>최대 환급액은 900만 원 × 16.5% = <b>148만 5,000원</b>(총급여 5,500만 원 이하 기준)입니다.</li>
+            </ul>
+            <h3>받으려면</h3>
+            <ul>
+              <li>해당 연도 <b>12월 31일까지 납입</b>한 금액이 그해 공제 대상입니다. 12월에 몰아 넣어도 인정됩니다.</li>
+              <li>회사에 제출하는 ‘연금저축·퇴직연금 납입증명서’가 있어야 연말정산에 반영됩니다.</li>
+              <li>중도 해지하면 받은 세액공제액에 이자 상당액을 더해 추징됩니다(기타소득세 16.5%).</li>
+              <li>ISA 만기 자금을 3년 안에 연금계좌로 옮기면 300만 원까지 추가로 공제받을 수 있습니다(2026년 12월 31일 전환분까지).</li>
+              <li>총급여가 5,500만 원을 넘으면 공제율이 낮아지지만, 그만큼 세금을 많이 내므로 절대 환급액은 여전히 큽니다.</li>
+            </ul>
+            <span class="src">참고: 「소득세법」 제59조의3, 같은 법 시행령 제118조의2, 국세청 연말정산 안내. 개인별 공제 가능 여부(총급여·종합소득)에 따라 달라질 수 있으니 국세청 홈택스 모의계산으로 확인하세요.</span>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 06 일반계산기 ================= -->
+    <section class="panel" id="p-calc" role="tabpanel" aria-labelledby="t-calc">
+      <div class="stack">
+        <div class="card">
+          <h2>일반계산기</h2>
+          <div class="calc-display" aria-live="polite">
+            <div class="calc-expr" id="calcExpr"></div>
+            <div class="calc-val" id="calcVal">0</div>
+          </div>
+          <div class="calc-grid" id="calcGrid">
+            <button type="button" class="calc-btn op" data-k="C">C</button>
+            <button type="button" class="calc-btn op" data-k="back">⌫</button>
+            <button type="button" class="calc-btn op" data-k="%">%</button>
+            <button type="button" class="calc-btn op" data-k="/">÷</button>
+            <button type="button" class="calc-btn" data-k="7">7</button>
+            <button type="button" class="calc-btn" data-k="8">8</button>
+            <button type="button" class="calc-btn" data-k="9">9</button>
+            <button type="button" class="calc-btn op" data-k="*">×</button>
+            <button type="button" class="calc-btn" data-k="4">4</button>
+            <button type="button" class="calc-btn" data-k="5">5</button>
+            <button type="button" class="calc-btn" data-k="6">6</button>
+            <button type="button" class="calc-btn op" data-k="-">−</button>
+            <button type="button" class="calc-btn" data-k="1">1</button>
+            <button type="button" class="calc-btn" data-k="2">2</button>
+            <button type="button" class="calc-btn" data-k="3">3</button>
+            <button type="button" class="calc-btn op" data-k="+">+</button>
+            <button type="button" class="calc-btn op" data-k="neg">±</button>
+            <button type="button" class="calc-btn" data-k="0">0</button>
+            <button type="button" class="calc-btn" data-k=".">.</button>
+            <button type="button" class="calc-btn eq" data-k="=">=</button>
+          </div>
+          <p class="hint">키보드 숫자·연산자·Enter·Backspace·Esc도 쓸 수 있습니다. %는 현재 숫자를 100으로 나눕니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <b>계산 결과는 참고용입니다.</b> 법령·고시 개정과 개인별 소득·재산·가입 이력에 따라 실제 금액이 달라질 수 있습니다.
+    기초연금은 보건복지부·복지로, 국민연금은 국민연금공단(1355), 세액공제는 국세청 홈택스에서 최종 확인하세요.
+    기준일: 2026년.
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var DAY = 86400000;
+  var nf;
+  try { nf = new Intl.NumberFormat('ko-KR'); } catch(e){ nf = null; }
+
+  function el(id){ return document.getElementById(id); }
+  function all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+  function num(n){
+    if (nf) return nf.format(Math.round(n));
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function wonTxt(n){ return num(n) + '원'; }
+  function round10(n){ return Math.floor((n + 1e-9)/10)*10; }
+  function digits(s){ var d = String(s == null ? '' : s).replace(/[^\d]/g,''); if(!d) return 0; return Number(d.slice(0,12)); }
+
+  /* ---------------- dates ---------------- */
+  function iso(d){
+    var m = d.getMonth()+1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m<10?'0':'') + m + '-' + (dd<10?'0':'') + dd;
+  }
+  function parseISO(s){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return null;
+    var p = s.split('-'), y = +p[0], m = +p[1], d = +p[2];
+    var t = new Date(y, m-1, d);
+    if (t.getFullYear() !== y || t.getMonth() !== m-1 || t.getDate() !== d) return null;
+    return t;
+  }
+  function today(){ var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function clampDate(y, m, d){
+    var last = new Date(y, m+1, 0).getDate();
+    return new Date(y, m, Math.min(d, last));
+  }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+  function addMonths(d, n){
+    var first = new Date(d.getFullYear(), d.getMonth()+n, 1);
+    var last = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+    return new Date(first.getFullYear(), first.getMonth(), Math.min(d.getDate(), last));
+  }
+  var WD = ['일','월','화','수','목','금','토'];
+  var ZODIAC = ['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+  function koDate(d){ return d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'; }
+  function koMD(d){ return (d.getMonth()+1)+'월 '+d.getDate()+'일'; }
+  function koYM(d){ return d.getFullYear()+'년 '+(d.getMonth()+1)+'월'; }
+  function manAge(b, ref){
+    var a = ref.getFullYear() - b.getFullYear();
+    var m = ref.getMonth() - b.getMonth();
+    if (m < 0 || (m === 0 && ref.getDate() < b.getDate())) a--;
+    return a;
+  }
+  function monthsBetween(a, b){
+    var m = (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth());
+    if (b.getDate() < a.getDate()) m--;
+    return m;
+  }
+  function yearsMonths(months){
+    var y = Math.floor(months/12), m = months % 12;
+    return y + '년' + (m ? ' ' + m + '개월' : '');
+  }
+  function ageText(years){
+    var y = Math.floor(years), m = Math.round((years - y)*12);
+    if (m >= 12){ y += 1; m = 0; }
+    return '만 ' + y + '세' + (m ? ' ' + m + '개월' : '');
+  }
+  function dayOfYear(d){
+    return Math.round((d - new Date(d.getFullYear(),0,1))/DAY) + 1;
+  }
+
+  /* ---------------- storage ---------------- */
+  var DEFAULT_TODAY = iso(today());
+  var DEFAULTS = {
+    birth: '1960-05-15',
+    ddBase: DEFAULT_TODAY,
+    ddTarget: '2027-05-15',
+    opBase: DEFAULT_TODAY,
+    opAmount: '100',
+    opUnit: 'day',
+    opDir: 'add',
+    bpType: 'solo',
+    bpWork: '1500000',
+    bpOther: '0',
+    bpProp: '200000000',
+    bpFin: '30000000',
+    bpDebt: '0',
+    bpRegion: 'mid',
+    bpNp: '0',
+    bpA: '0',
+    bpNp2: '0',
+    bpA2: '0',
+    npAge: '65',
+    npAmount: '1200000',
+    taxSalary: '48000000',
+    taxPension: '4000000',
+    taxIrrp: '2000000'
+  };
+  var PREFIX = 'pcalc.v1.';
+  function getStr(key){
+    try {
+      var v = window.localStorage.getItem(PREFIX + key);
+      return v === null ? DEFAULTS[key] : v;
+    } catch(e){ return DEFAULTS[key]; }
+  }
+  function setStr(key, v){
+    try { window.localStorage.setItem(PREFIX + key, v); } catch(e){}
+  }
+
+  /* ---------------- money inputs ---------------- */
+  function caretFormat(input){
+    var before = input.value;
+    var caret = (typeof input.selectionStart === 'number') ? input.selectionStart : before.length;
+    var digitsBefore = before.slice(0, caret).replace(/[^\d]/g,'').length;
+    var n = digits(before);
+    var out = n ? num(n) : '';
+    input.value = out;
+    var pos = 0, seen = 0;
+    while (pos < out.length && seen < digitsBefore){ if (/\d/.test(out.charAt(pos))) seen++; pos++; }
+    try { input.setSelectionRange(pos, pos); } catch(e){}
+  }
+  var MONEY = [['bpWork','bpWork'],['bpOther','bpOther'],['bpProp','bpProp'],['bpFin','bpFin'],['bpDebt','bpDebt'],['bpNp','bpNp'],['bpA','bpA'],['bpNp2','bpNp2'],['bpA2','bpA2'],
+               ['npAmount','npAmount'],['taxSalary','taxSalary'],['taxPension','taxPension'],['taxIrrp','taxIrrp']];
+  MONEY.forEach(function(pair){
+    var input = el(pair[0]);
+    if (!input) return;
+    var start = digits(getStr(pair[1]));
+    input.value = start ? num(start) : '';
+    input.addEventListener('input', function(){
+      caretFormat(input);
+      setStr(pair[1], String(digits(input.value)));
+      renderAll();
+    });
+  });
+
+  var DATES = [['birth','birth'],['ddBase','ddBase'],['ddTarget','ddTarget'],['opBase','opBase']];
+  DATES.forEach(function(pair){
+    var input = el(pair[0]);
+    if (!input) return;
+    var v = getStr(pair[1]);
+    input.value = parseISO(v) ? v : '';
+    function onDate(){ setStr(pair[1], input.value || ''); renderAll(); }
+    input.addEventListener('input', onDate);
+    input.addEventListener('change', onDate);
+  });
+
+  var opAmount = el('opAmount');
+  opAmount.value = String(digits(getStr('opAmount')));
+  opAmount.addEventListener('input', function(){
+    var d = opAmount.value.replace(/[^\d]/g,'').slice(0,4);
+    opAmount.value = d;
+    setStr('opAmount', d);
+    renderAll();
+  });
+
+  function initSelect(id, key){
+    var s = el(id);
+    s.value = getStr(key);
+    if (s.value !== getStr(key)) s.value = DEFAULTS[key];
+    s.addEventListener('change', function(){ setStr(key, s.value); renderAll(); });
+  }
+  initSelect('opUnit', 'opUnit');
+  initSelect('npAge', 'npAge');
+
+  function bindSeg(rootId, key){
+    var root = el(rootId);
+    all('button', root).forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-val') === getStr(key) ? 'true' : 'false');
+      b.addEventListener('click', function(){
+        all('button', root).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        setStr(key, b.getAttribute('data-val'));
+        renderAll();
+      });
+    });
+  }
+  bindSeg('bpType', 'bpType');
+    bindSeg('bpRegion', 'bpRegion');
+  bindSeg('opDir', 'opDir');
+
+  /* ---------------- quick buttons ---------------- */
+  el('birthToday').addEventListener('click', function(){
+    var v = DEFAULT_TODAY;
+    el('birth').value = v; setStr('birth', v); renderAll();
+  });
+  el('birthReset').addEventListener('click', function(){
+    el('birth').value = DEFAULTS.birth; setStr('birth', DEFAULTS.birth); renderAll();
+  });
+  all('[data-dd]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var kind = b.getAttribute('data-dd');
+      if (kind === 'today'){
+        el('ddBase').value = DEFAULT_TODAY; setStr('ddBase', DEFAULT_TODAY);
+      } else {
+        var t = addDays(today(), Number(kind));
+        el('ddTarget').value = iso(t); setStr('ddTarget', iso(t));
+      }
+      renderAll();
+    });
+  });
+  all('[data-op]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var p = b.getAttribute('data-op').split(',');
+      opAmount.value = p[0]; setStr('opAmount', p[0]);
+      el('opUnit').value = p[1]; setStr('opUnit', p[1]);
+      var dir = p[2] || 'add';
+      el('opDir').value = dir;
+      all('#opDir button').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-val') === dir ? 'true' : 'false'); });
+      setStr('opDir', dir);
+      renderAll();
+    });
+  });
+  all('[data-npamt]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-npamt');
+      el('npAmount').value = num(Number(v)); setStr('npAmount', v); renderAll();
+    });
+  });
+  all('[data-tax]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var p = b.getAttribute('data-tax').split(',');
+      el('taxSalary').value = num(Number(p[0])); setStr('taxSalary', p[0]);
+      el('taxPension').value = num(Number(p[1])); setStr('taxPension', p[1]);
+      el('taxIrrp').value = num(Number(p[2])); setStr('taxIrrp', p[2]);
+      renderAll();
+    });
+  });
+
+  /* ---------------- helpers for rendering ---------------- */
+  function stamp(){ return '<div class="stamp" aria-hidden="true">확인</div>'; }
+  function row(k, v, opt){
+    opt = opt || {};
+    var cls = 'v' + (opt.txt ? ' v--txt' : '') + (opt.neg ? ' v--neg' : '');
+    return '<li' + (opt.total ? ' class="total"' : '') + '><span class="k">' + k + '</span><i class="lead"></i><span class="' + cls + '">' + v + '</span></li>';
+  }
+
+  /* ---------------- 01 만 나이 ---------------- */
+  function renderAge(){
+    var card = el('ageCard');
+    var b = parseISO(el('birth').value);
+    if (!b){
+      card.innerHTML = stamp() + '<p class="cap">만 나이</p><p class="big">—</p><p class="bigsub">생년월일을 선택하면 바로 계산됩니다.</p>';
+      return;
+    }
+    var ref = today();
+    if (b > ref){
+      card.innerHTML = stamp() + '<p class="cap">만 나이</p><p class="big">—</p><p class="bigsub">생년월일이 오늘보다 늦습니다. 날짜를 다시 확인해 주세요.</p>';
+      return;
+    }
+    var age = manAge(b, ref);
+    var yeon = ref.getFullYear() - b.getFullYear();
+    var z = ZODIAC[((b.getFullYear() - 4) % 12 + 12) % 12];
+    var nb = clampDate(ref.getFullYear(), b.getMonth(), b.getDate());
+    if (nb < ref) nb = clampDate(ref.getFullYear()+1, b.getMonth(), b.getDate());
+    var dLeft = Math.round((nb - ref)/DAY);
+    var a65 = clampDate(b.getFullYear()+65, b.getMonth(), b.getDate());
+    var apply65 = addMonths(a65, -1);
+    var lived = Math.round((ref - b)/DAY);
+    var to65 = yearsMonths(Math.max(0, monthsBetween(ref, a65)));
+
+    card.innerHTML =
+      stamp() +
+      '<p class="cap">만 나이</p>' +
+      '<p class="big">' + age + '<small>세</small></p>' +
+      '<p class="bigsub">' + b.getFullYear() + '.' + ('0'+(b.getMonth()+1)).slice(-2) + '.' + ('0'+b.getDate()).slice(-2) + '생 · 양력 기준</p>' +
+      '<ul class="rows">' +
+        row('연 나이', yeon + '세') +
+        row('띠', z + '띠', {txt:true}) +
+        row('다음 생일', (dLeft === 0 ? '오늘 · D-DAY' : 'D-' + num(dLeft) + ' · ' + koMD(nb)), {txt:true}) +
+        row('만 65세 도달', koYM(a65) + ' ' + a65.getDate() + '일', {txt:true}) +
+        row('기초연금 신청 시작', koYM(apply65) + '부터', {txt:true}) +
+      '</ul>' +
+      '<p class="fine">태어난 지 ' + num(lived) + '일 · 만 65세까지 ' + to65 + '</p>';
+  }
+
+  /* ---------------- 02 디데이 ---------------- */
+  function renderDday(){
+    var card = el('ddCard');
+    var base = parseISO(el('ddBase').value);
+    var target = parseISO(el('ddTarget').value);
+    if (!base || !target){
+      card.innerHTML = stamp() + '<p class="cap">D-Day</p><p class="big">—</p><p class="bigsub">기준일과 목표일을 모두 선택해 주세요.</p>';
+      return;
+    }
+    var diff = Math.round((target - base)/DAY);
+    var abs = Math.abs(diff);
+    var label = diff === 0 ? 'D-DAY' : (diff > 0 ? 'D-' + num(diff) : 'D+' + num(abs));
+    var m, left;
+    if (diff >= 0){
+      m = monthsBetween(base, target);
+      left = Math.round((target - addMonths(base, m))/DAY);
+    } else {
+      m = monthsBetween(target, base);
+      left = Math.round((base - addMonths(target, m))/DAY);
+    }
+    var weeks = Math.floor(abs/7), wd = abs % 7;
+    var years = (abs/365.25);
+    var weeksTxt = weeks + '주' + (wd ? ' ' + wd + '일' : '');
+    var monTxt = (m ? m + '개월' : '0개월') + (left ? ' ' + left + '일' : '');
+    if (diff < 0){ weeksTxt += ' 지남'; monTxt += ' 지남'; }
+
+    card.innerHTML =
+      stamp() +
+      '<p class="cap">' + (diff === 0 ? '오늘이 목표일' : (diff > 0 ? '목표일까지' : '목표일로부터')) + '</p>' +
+      '<p class="big' + (diff < 0 ? ' past' : '') + '">' + label + '</p>' +
+      '<p class="bigsub">' + koDate(target) + '</p>' +
+      '<ul class="rows">' +
+        row('기준일', koDate(base), {txt:true}) +
+        row('남은 기간', monTxt, {txt:true}) +
+        row('주 단위', weeksTxt, {txt:true}) +
+        row('일수', num(abs) + '일') +
+        row('연 단위', '약 ' + years.toFixed(1) + '년') +
+      '</ul>';
+  }
+
+  function renderOp(){
+    var card = el('opCard');
+    var base = parseISO(el('opBase').value);
+    if (!base){
+      card.innerHTML = stamp() + '<p class="cap">계산 결과</p><p class="big date">—</p><p class="bigsub">기준일을 선택해 주세요.</p>';
+      return;
+    }
+    var amount = digits(opAmount.value);
+    var unit = el('opUnit').value;
+    var dir = (getStr('opDir') === 'sub') ? -1 : 1;
+    var out;
+    if (unit === 'day') out = addDays(base, dir*amount);
+    else if (unit === 'week') out = addDays(base, dir*amount*7);
+    else if (unit === 'month') out = addMonths(base, dir*amount);
+    else out = addMonths(base, dir*amount*12);
+
+    var unitTxt = {day:'일', week:'주', month:'개월', year:'년'}[unit] || '일';
+    var t = today();
+    var dToday = Math.round((out - t)/DAY);
+    var dTodayTxt = dToday === 0 ? '오늘' : (dToday > 0 ? 'D-' + num(dToday) : 'D+' + num(Math.abs(dToday)));
+
+    card.innerHTML =
+      stamp() +
+      '<p class="cap">' + (dir > 0 ? '더한 날짜' : '뺀 날짜') + ' · ' + (dir > 0 ? '+' : '−') + num(amount) + unitTxt + '</p>' +
+      '<p class="big date">' + out.getFullYear() + '년 ' + (out.getMonth()+1) + '월 ' + out.getDate() + '일</p>' +
+      '<p class="bigsub">' + WD[out.getDay()] + '요일</p>' +
+      '<ul class="rows">' +
+        row('기준일', koDate(base), {txt:true}) +
+        row('오늘 기준', dTodayTxt) +
+        row('그날까지', (dToday >= 0 ? num(dToday) + '일 남음' : num(Math.abs(dToday)) + '일 지남'), {txt:true}) +
+        row(out.getFullYear() + '년의', num(dayOfYear(out)) + '번째 날') +
+      '</ul>';
+  }
+
+  /* ---------------- 03 기초연금 ---------------- */
+  var BP_BASE = 349700;
+  var BP_STD_SOLO = 2470000;
+  var BP_STD_COUPLE = 3952000;
+
+  function npAdjusted(base, np, a){
+    if (np <= 0) return base;
+    if (np <= base*1.5) return base;
+    if (a <= base*0.75) return base; /* A급여 26만 2,270원 이하면 연계감액 없음 */
+    var f1 = Math.max(0, base - (2/3)*a) + base/2;
+    var f2 = base*2.5 - np;
+    var v = (np <= base*2) ? Math.max(f1, f2) : f1;
+    if (v > base) v = base;
+    if (v < base/2) v = base/2;
+    return v;
+  }
+
+  function renderBp(){
+    var isCouple = getStr('bpType') === 'couple';
+    var work = digits(el('bpWork').value);
+    var other = digits(el('bpOther').value);
+    var prop = digits(el('bpProp').value);
+    var fin = digits(el('bpFin').value);
+    var debt = digits(el('bpDebt').value);
+    var region = getStr('bpRegion');
+    var basicProp = region === 'metro' ? 135000000 : (region === 'rural' ? 72500000 : 85000000);
+    var incomeEval = Math.max(0, work - 1160000) * 0.7 + other;
+    var assetConv = Math.max(0, (prop - basicProp) + (fin - 20000000) - debt) * 0.04 / 12;
+    var recognized = Math.round(incomeEval + assetConv);
+    var np = digits(el('bpNp').value);
+    var a = digits(el('bpA').value);
+    var np2 = digits(el('bpNp2').value);
+    var a2 = digits(el('bpA2').value);
+    var std = isCouple ? BP_STD_COUPLE : BP_STD_SOLO;
+
+    el('bpRecognized').textContent = wonTxt(recognized);
+
+    var p1 = npAdjusted(BP_BASE, np, a);
+    var p2 = isCouple ? npAdjusted(BP_BASE, np2, a2) : 0;
+    var rawBase = isCouple ? BP_BASE*2 : BP_BASE;
+    var afterNp = isCouple ? p1 + p2 : p1;
+    var linkRed = rawBase - afterNp;
+    var afterCouple = isCouple ? afterNp*0.8 : afterNp;
+    var coupleRed = afterNp - afterCouple;
+    var floor = isCouple ? BP_BASE*0.2 : BP_BASE*0.1;
+    var eligible = recognized <= std;
+    var final = 0, incomeRed = 0;
+    if (eligible){
+      var diff = std - recognized;
+      final = (diff >= afterCouple) ? afterCouple : Math.max(floor, diff);
+      incomeRed = afterCouple - final;
+    }
+    var finalR = round10(final), linkR = round10(linkRed), coupleR = round10(coupleRed), incomeR = round10(incomeRed);
+
+    var card = el('bpCard');
+    var html = stamp();
+    html += '<p class="cap">' + (isCouple ? '부부 합계 · 월 예상 수령액' : '월 예상 수령액') + '</p>';
+    if (eligible){
+      html += '<p class="big">' + num(finalR) + '<small>원</small></p>';
+      html += '<p class="bigsub">' + (isCouple
+        ? '1인당 평균 ' + wonTxt(round10(finalR/2)) + ' · 부부 감액 20% 반영'
+        : '기준연금액 ' + wonTxt(BP_BASE) + ' 기준 · 2026년') + '</p>';
+    } else {
+      html += '<p class="big past">대상 아님</p>';
+      html += '<p class="bigsub">소득인정액이 선정기준액(' + num(std) + '원)을 넘어 수급 대상이 아닙니다.</p>';
+    }
+
+    var rows = '';
+    rows += row('소득인정액', wonTxt(recognized));
+    rows += row('· 소득평가액', wonTxt(Math.round(incomeEval)));
+    rows += row('· 재산 소득환산액', wonTxt(Math.round(assetConv)));
+    rows += row('선정기준액', wonTxt(std));
+    rows += row(isCouple ? '기준연금액 합계 (2명)' : '기준연금액', wonTxt(rawBase));
+    if (linkR > 0) rows += row('국민연금 연계감액', '−' + wonTxt(linkR), {neg:true});
+    if (coupleR > 0) rows += row('부부 감액 (각 20%)', '−' + wonTxt(coupleR), {neg:true});
+    if (eligible && incomeR > 0) rows += row('소득역전방지 감액', '−' + wonTxt(incomeR), {neg:true});
+    rows += row('최종 지급액', eligible ? wonTxt(finalR) : '0원', {total:true});
+    html += '<ul class="rows">' + rows + '</ul>';
+
+    var ratio = Math.min(1, recognized/(std*1.06));
+    html += '<div class="bar"><i style="width:' + (ratio*100).toFixed(2) + '%"></i><u style="left:' + (1/1.06*100).toFixed(2) + '%"></u></div>';
+    html += '<div class="barlbl"><span>0원</span><span>선정기준액 ' + num(std) + '원</span></div>';
+    html += '<p class="fine">' + (eligible
+      ? '감액 ' + (BP_BASE*0.1 === floor ? '최저 3만 4,970원' : '최저 6만 9,940원') + '까지 적용됩니다.'
+      : '선정기준액을 조금만 넘어도 수급 대상에서 제외됩니다.') + '</p>';
+    card.innerHTML = html;
+
+    /* 구간표 */
+    var b1 = std - round10(afterCouple);
+    var b2 = std - floor;
+    var segs = [
+      ['0원 ~ ' + num(b1) + '원', num(round10(afterCouple)) + '원 (최대)'],
+      [num(b1+1) + '원 ~ ' + num(b2) + '원', '선정기준액 − 소득인정액'],
+      [num(b2+1) + '원 ~ ' + num(std) + '원', '최저 ' + num(floor) + '원'],
+      [num(std) + '원 초과', '수급 대상 아님']
+    ];
+    var idx;
+    if (recognized > std) idx = 3;
+    else if (recognized <= b1) idx = 0;
+    else if (recognized <= b2) idx = 1;
+    else idx = 2;
+    var tbl = '<table class="tbl txt"><thead><tr><th>소득인정액</th><th>예상 수령액</th></tr></thead><tbody>';
+    for (var i=0;i<segs.length;i++){
+      tbl += '<tr' + (i === idx ? ' class="now"' : '') + '><td>' + (i === idx ? '<b>' + segs[i][0] + '</b>' : segs[i][0]) + '</td><td>' + segs[i][1] + '</td></tr>';
+    }
+    tbl += '</tbody></table>';
+    el('bpSeg').innerHTML = tbl;
+  }
+
+  /* ---------------- 04 국민연금 ---------------- */
+  function renderNp(){
+    var normalAge = Number(getStr('npAge')) || 65;
+    var base = digits(el('npAmount').value);
+    var card = el('npCard');
+
+    if (base <= 0){
+      card.innerHTML = stamp() + '<p class="cap">월 수령액 비교</p><p class="big">—</p><p class="bigsub">정상 개시 예상 월 수령액을 입력해 주세요.</p>';
+      el('npTbl').innerHTML = '';
+      el('npCum').innerHTML = '';
+      el('npNote').textContent = '';
+      return;
+    }
+
+    var opts = [];
+    for (var y=5; y>=1; y--){
+      if (normalAge - y >= 60) opts.push({label:'조기 ' + y + '년', off:-y, factor:1-0.06*y});
+    }
+    opts.push({label:'정상', off:0, factor:1});
+    for (var y2=1; y2<=5; y2++){
+      opts.push({label:'연기 ' + y2 + '년', off:y2, factor:1+0.072*y2});
+    }
+
+    opts.forEach(function(o){
+      o.start = normalAge + o.off;
+      o.amount = round10(base*o.factor);
+      o.rate = Math.round((o.factor - 1)*1000)/10;
+      if (o.off === 0){ o.breakAge = null; }
+      else if (o.off < 0){
+        var months = o.factor*12*Math.abs(o.off)/(1 - o.factor);
+        o.breakAge = normalAge + months/12;
+      } else {
+        var months2 = 12*o.off*o.factor/(o.factor - 1);
+        o.breakAge = normalAge + months2/12;
+      }
+    });
+
+    var def = opts.filter(function(o){ return o.off === 0; })[0];
+    var maxAmt = opts.reduce(function(a,b){ return b.amount > a.amount ? b : a; }, opts[0]);
+    var minAmt = opts.reduce(function(a,b){ return b.amount < a.amount ? b : a; }, opts[0]);
+
+    card.innerHTML =
+      stamp() +
+      '<p class="cap">정상 개시 ' + normalAge + '세 기준</p>' +
+      '<p class="big">' + num(def.amount) + '<small>원</small></p>' +
+      '<p class="bigsub">조기 5년은 월 ' + num(minAmt.amount) + '원, 연기 5년은 월 ' + num(maxAmt.amount) + '원</p>' +
+      '<ul class="rows">' +
+        row('가장 빠른 개시', (opts[0].start) + '세 · 월 ' + num(opts[0].amount) + '원', {txt:true}) +
+        row('가장 늦은 개시', (opts[opts.length-1].start) + '세 · 월 ' + num(opts[opts.length-1].amount) + '원', {txt:true}) +
+        row('최대 차이', num(maxAmt.amount - minAmt.amount) + '원', {txt:true}) +
+      '</ul>';
+
+    /* 비교표 */
+    var tbl = '<table class="tbl"><thead><tr><th>선택</th><th>월 수령액</th><th>정상 대비</th><th>손익분기</th></tr></thead><tbody>';
+    opts.forEach(function(o){
+      var cls = o.off === 0 ? ' class="norm"' : '';
+      var diffTxt = o.off === 0 ? '기준' : (o.rate > 0 ? '+' + o.rate + '%' : String(o.rate).replace('-','−') + '%');
+      var brk = o.off === 0 ? '—' : ageText(o.breakAge);
+      tbl += '<tr' + cls + '><td>' + o.label + '<small>' + o.start + '세 시작</small></td><td>' + num(o.amount) + '원</td><td>' + diffTxt + '</td><td>' + brk + '</td></tr>';
+    });
+    tbl += '</tbody></table>';
+    el('npTbl').innerHTML = tbl;
+
+    var e5 = opts.filter(function(o){ return o.off === -5; })[0];
+    var l5 = opts.filter(function(o){ return o.off === 5; })[0];
+    var note = [];
+    if (e5) note.push('조기 5년은 ' + ageText(e5.breakAge) + '을 넘겨 받으면 정상보다 누적액이 적어집니다');
+    if (l5) note.push('연기 5년은 ' + ageText(l5.breakAge) + '을 넘겨 받아야 정상보다 누적액이 많아집니다');
+    el('npNote').textContent = note.join('. ') + '. 표의 손익분기 나이는 정상 수령 누적액과 같아지는 나이입니다. 물가연동 인상, 세금, 건강보험료, 기초연금 연계감액은 반영되지 않았으니 실제와 다를 수 있습니다.';
+
+    /* 누적표 */
+    function cumAt(o, age){
+      var months = Math.max(0, (age - o.start)*12);
+      return months*o.amount;
+    }
+    var ages = [75, 80, 85, 90];
+    var useEarly = e5 || opts[0];
+    var useLate = l5 || opts[opts.length-1];
+    var cum = '<table class="tbl"><thead><tr><th>나이까지</th><th>' + useEarly.label + '</th><th>정상</th><th>' + useLate.label + '</th></tr></thead><tbody>';
+    ages.forEach(function(age){
+      var a1 = cumAt(useEarly, age), a2 = cumAt(def, age), a3 = cumAt(useLate, age);
+      var mx = Math.max(a1, a2, a3);
+      function cell(v){ return '<td' + (v === mx ? ' class="best"' : '') + '>' + num(Math.round(v/10000)) + '만</td>'; }
+      cum += '<tr><td>만 ' + age + '세</td>' + cell(a1) + cell(a2) + cell(a3) + '</tr>';
+    });
+    cum += '</tbody></table>';
+    el('npCum').innerHTML = cum;
+  }
+
+  /* ---------------- 05 세액공제 ---------------- */
+  function renderTax(){
+    var salary = digits(el('taxSalary').value);
+    var pen = digits(el('taxPension').value);
+    var irp = digits(el('taxIrrp').value);
+    var rate = (salary > 55000000) ? 0.132 : 0.165;
+    var penLimit = 6000000, totalLimit = 9000000;
+    var penOk = Math.min(pen, penLimit);
+    var totalOk = Math.min(penOk + irp, totalLimit);
+    var refund = Math.floor(totalOk*rate + 1e-9);
+    var maxRefund = Math.floor(totalLimit*rate + 1e-9);
+    var overPen = pen > penLimit;
+    var overTotal = penOk + irp > totalLimit;
+
+    var card = el('taxCard');
+    card.innerHTML =
+      stamp() +
+      '<p class="cap">예상 세액공제 (환급액)</p>' +
+      '<p class="big">' + num(refund) + '<small>원</small></p>' +
+      '<p class="bigsub">총급여 ' + (salary > 55000000 ? '5,500만 원 초과 · 13.2%' : '5,500만 원 이하 · 16.5%') + ' 적용</p>' +
+      '<ul class="rows">' +
+        row('공제율', (rate*100).toFixed(1) + '% (지방소득세 포함)') +
+        row('연금저축 인정액', wonTxt(penOk)) +
+        row('IRP 인정액', wonTxt(totalOk - penOk)) +
+        row('공제 대상 합계', wonTxt(totalOk) + ' / 900만 원') +
+        row('남은 한도', wonTxt(totalLimit - totalOk)) +
+        row('최대 환급액', wonTxt(maxRefund)) +
+        row('예상 세액공제', wonTxt(refund), {total:true}) +
+      '</ul>' +
+      (overPen ? '<p class="warn">연금저축은 600만 원까지만 공제됩니다. 600만 원을 넘는 납입액은 공제 대상이 아닙니다.</p>' : '') +
+      (overTotal ? '<p class="warn">연금저축·IRP 합산 900만 원을 넘는 금액은 공제되지 않습니다.</p>' : '') +
+      '<p class="fine">자영업자 등 종합소득자는 종합소득금액 4,500만 원 초과 시 13.2%, 이하 시 16.5%가 적용됩니다. 위 총급여 칸에 종합소득금액을 넣어 보세요.</p>';
+  }
+
+  /* ---------------- render all ---------------- */
+
+  /* ---------------- 06 일반계산기 ---------------- */
+  var calc = { cur: '0', prev: null, op: null, fresh: true };
+  function calcFmt(s){
+    if (s === '오류') return s;
+    var neg = s.charAt(0) === '-';
+    var t = neg ? s.slice(1) : s;
+    var parts = t.split('.');
+    var int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + int + (parts.length > 1 ? '.' + parts[1] : '');
+  }
+  function calcShow(){
+    el('calcVal').textContent = calcFmt(calc.cur);
+    var sym = { '+':'+', '-':'−', '*':'×', '/':'÷' };
+    el('calcExpr').textContent = (calc.prev !== null && calc.op)
+      ? calcFmt(String(calc.prev)) + ' ' + sym[calc.op] : '';
+  }
+  function calcCompute(){
+    var a = calc.prev, b = parseFloat(calc.cur), r;
+    if (calc.op === '+') r = a + b;
+    else if (calc.op === '-') r = a - b;
+    else if (calc.op === '*') r = a * b;
+    else if (calc.op === '/') { if (b === 0) return null; r = a / b; }
+    else return b;
+    if (!isFinite(r)) return null;
+    return Math.round(r * 1e10) / 1e10;
+  }
+  function calcKey(k){
+    if (/^[0-9]$/.test(k)){
+      if (calc.fresh || calc.cur === '0' || calc.cur === '오류') calc.cur = k;
+      else if (calc.cur.replace(/[^0-9]/g,'').length < 15) calc.cur += k;
+      calc.fresh = false;
+    } else if (k === '.'){
+      if (calc.fresh || calc.cur === '오류'){ calc.cur = '0.'; calc.fresh = false; }
+      else if (calc.cur.indexOf('.') < 0) calc.cur += '.';
+    } else if (k === 'C'){
+      calc = { cur: '0', prev: null, op: null, fresh: true };
+    } else if (k === 'back'){
+      if (!calc.fresh && calc.cur !== '오류'){
+        calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : '0';
+        if (calc.cur === '-') calc.cur = '0';
+      }
+    } else if (k === 'neg'){
+      if (calc.cur !== '0' && calc.cur !== '오류')
+        calc.cur = calc.cur.charAt(0) === '-' ? calc.cur.slice(1) : '-' + calc.cur;
+    } else if (k === '%'){
+      if (calc.cur !== '오류'){
+        var v = parseFloat(calc.cur) / 100;
+        calc.cur = String(Math.round(v * 1e12) / 1e12);
+      }
+    } else if (k === '+' || k === '-' || k === '*' || k === '/'){
+      if (calc.cur === '오류') return;
+      if (calc.prev !== null && calc.op && !calc.fresh){
+        var r = calcCompute();
+        if (r === null){ calc = { cur: '오류', prev: null, op: null, fresh: true }; calcShow(); return; }
+        calc.prev = r; calc.cur = String(r);
+      } else {
+        calc.prev = parseFloat(calc.cur);
+      }
+      calc.op = k; calc.fresh = true;
+    } else if (k === '='){
+      if (calc.prev === null || !calc.op || calc.cur === '오류') return;
+      var res = calcCompute();
+      if (res === null){ calc = { cur: '오류', prev: null, op: null, fresh: true }; }
+      else { calc = { cur: String(res), prev: null, op: null, fresh: true }; }
+    }
+    calcShow();
+  }
+  all('#calcGrid .calc-btn').forEach(function(b){
+    b.addEventListener('click', function(){ calcKey(b.getAttribute('data-k')); });
+  });
+  document.addEventListener('keydown', function(ev){
+    var panel = el('p-calc');
+    if (!panel || !panel.classList.contains('active')) return;
+    var k = ev.key;
+    if (/^[0-9.]$/.test(k) || k === '+' || k === '-' || k === '*' || k === '/' || k === '%'){
+      ev.preventDefault(); calcKey(k);
+    } else if (k === 'Enter' || k === '='){ ev.preventDefault(); calcKey('='); }
+    else if (k === 'Backspace'){ ev.preventDefault(); calcKey('back'); }
+    else if (k === 'Escape'){ ev.preventDefault(); calcKey('C'); }
+  });
+  calcShow();
+
+  function renderAll(){
+    try { renderAge(); } catch(e){}
+    try { renderDday(); } catch(e){}
+    try { renderOp(); } catch(e){}
+    try { renderBp(); } catch(e){}
+    try { renderNp(); } catch(e){}
+    try { renderTax(); } catch(e){}
+  }
+
+  /* ---------------- tabs ---------------- */
+  var tabs = all('.tab');
+  function activate(id, focus){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-panel') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    all('.panel').forEach(function(p){ p.classList.toggle('active', p.id === id); });
+    try { window.sessionStorage.setItem('pcalc.tab', id); } catch(e){}
+    all('.panel.active .stamp').forEach(function(s){
+      s.classList.remove('pop');
+      void s.offsetWidth;
+      s.classList.add('pop');
+    });
+    var active = document.querySelector('.tab[aria-selected="true"]');
+    if (active && active.scrollIntoView) {
+      try { active.scrollIntoView({block:'nearest', inline:'nearest'}); } catch(e){}
+    }
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ activate(t.getAttribute('data-panel')); });
+    t.addEventListener('keydown', function(ev){
+      var i = tabs.indexOf(t), n = null;
+      if (ev.key === 'ArrowRight') n = (i+1) % tabs.length;
+      if (ev.key === 'ArrowLeft') n = (i-1+tabs.length) % tabs.length;
+      if (ev.key === 'Home') n = 0;
+      if (ev.key === 'End') n = tabs.length-1;
+      if (n !== null){
+        ev.preventDefault();
+        activate(tabs[n].getAttribute('data-panel'), true);
+      }
+    });
+  });
+
+  var startTab = 'p-age';
+  try {
+    var saved = window.sessionStorage.getItem('pcalc.tab');
+    if (saved && document.getElementById(saved)) startTab = saved;
+  } catch(e){}
+  activate(startTab);
+  renderAll();
+})();
+</script>
+</body>
+</html>
